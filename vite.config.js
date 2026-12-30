@@ -6,7 +6,7 @@ import net from 'node:net'
 function ensureApiInDev() {
   return {
     name: 'creatons-dev-api',
-    configureServer(server) {
+    async configureServer(server) {
       let apiProc = null
       const checkPort = () =>
         new Promise((resolve) => {
@@ -18,12 +18,17 @@ function ensureApiInDev() {
           sock.once('error', () => resolve(false))
         })
 
-      checkPort().then((running) => {
-        if (running) return
+      const running = await checkPort()
+      if (!running) {
         apiProc = spawn(process.execPath, ['server/index.js', '--port=3030'], {
           stdio: 'inherit',
         })
-      })
+        for (let i = 0; i < 40; i++) {
+          if (apiProc.exitCode !== null) break
+          if (await checkPort()) break
+          await new Promise((r) => setTimeout(r, 100))
+        }
+      }
 
       server.httpServer?.once('close', () => {
         if (apiProc && !apiProc.killed) apiProc.kill()

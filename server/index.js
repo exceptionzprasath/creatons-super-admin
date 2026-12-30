@@ -3,6 +3,7 @@ import multer from 'multer'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { gzip } from 'node:zlib'
+import { existsSync } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { openStore } from './store.js'
@@ -89,6 +90,7 @@ export function createApp(env) {
   }
   const app = express()
   app.locals.store = store
+  app.set('trust proxy', 1)
   app.disable('x-powered-by')
   app.use((req, res, next) => {
     res.set({
@@ -105,17 +107,39 @@ export function createApp(env) {
     (req, res, next) => {
       res.set('Cache-Control', 'no-store')
       if (req.method === 'POST') {
+        const originHeader = req.headers.origin
+        const allowVercelCross =
+          activeEnv.CREATONS_ALLOW_VERCEL === '1' &&
+          originHeader &&
+          URL.canParse(originHeader) &&
+          new URL(originHeader).protocol === 'https:' &&
+          new URL(originHeader).host.toLowerCase().endsWith('.vercel.app')
         check(
-          !['cross-site', 'same-site'].includes(req.headers['sec-fetch-site']),
+          allowVercelCross || !['cross-site', 'same-site'].includes(req.headers['sec-fetch-site']),
           'The request must originate from this portal.',
           403,
         )
-        if (req.headers.origin) {
+        if (originHeader) {
           check(URL.canParse(req.headers.origin), 'Invalid request origin.', 403)
           const origin = new URL(req.headers.origin)
+          const originHost = origin.host.toLowerCase()
+          const hostHeader = String(req.headers.host || '').toLowerCase()
+          const forwardedHosts = String(req.headers['x-forwarded-host'] || '')
+            .split(',')
+            .map((h) => h.trim().toLowerCase())
+            .filter(Boolean)
+          const allowedHosts = String(activeEnv.CREATONS_ALLOWED_HOSTS || '')
+            .split(',')
+            .map((h) => h.trim().toLowerCase())
+            .filter(Boolean)
           check(
-            origin.host === req.headers.host ||
-              (origin.protocol === 'https:' && origin.host === activeEnv.CODEX_PREVIEW_HOST),
+            originHost === hostHeader ||
+              (origin.protocol === 'https:' && forwardedHosts.includes(originHost)) ||
+              (origin.protocol === 'https:' && origin.host === activeEnv.CODEX_PREVIEW_HOST) ||
+              (origin.protocol === 'https:' && allowedHosts.includes(originHost)) ||
+              (origin.protocol === 'https:' &&
+                activeEnv.CREATONS_ALLOW_VERCEL === '1' &&
+                originHost.endsWith('.vercel.app')),
             'Invalid request origin.',
             403,
           )
@@ -211,9 +235,13 @@ export function createApp(env) {
     res.type(row.mime).send(Buffer.from(bytes))
   })
   app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown endpoint.' }))
-  app.get('/assets/:file', compressedAssets())
-  app.use(express.static(dist))
-  app.get('/{*path}', (req, res) => res.sendFile(resolve(dist, 'index.html')))
+  if (existsSync(resolve(dist, 'index.html'))) {
+    app.get('/assets/:file', compressedAssets())
+    app.use(express.static(dist))
+    app.get('/{*path}', (req, res) => res.sendFile(resolve(dist, 'index.html')))
+  } else {
+    app.get('/{*path}', (req, res) => res.json({ ok: true, service: 'Creatons HR API' }))
+  }
   app.use((err, req, res, next) => {
     if (err instanceof multer.MulterError)
       return res.status(400).json({ error: 'Upload a single file up to 10 MB.' })
