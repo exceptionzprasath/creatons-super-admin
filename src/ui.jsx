@@ -143,6 +143,7 @@ export async function request(path, body) {
     throw Object.assign(Error(result.error || 'Unable to complete this request.'), {
       status: res.status,
       requiresCode: Boolean(result.requiresCode),
+      demo: typeof result.demo === 'boolean' ? result.demo : undefined,
     })
   return result
 }

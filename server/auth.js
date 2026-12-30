@@ -469,7 +469,7 @@ export function authRoutes(app, store, demo, env = process.env) {
       allowLogin(store, user)
       const sysSettings = store.settings.get('system')
       const mfaPolicyEnabled = sysSettings?.mfa?.enabled !== false
-      const usedMfa = Boolean(user.twoFactor && mfaPolicyEnabled)
+      const usedMfa = Boolean(!demoLogin && user.twoFactor && mfaPolicyEnabled)
       if (usedMfa) verifyCode(store, user, code)
       const updated = store.admins.put({ ...user, lastLogin: now() })
       newSession(store, req, res, updated)

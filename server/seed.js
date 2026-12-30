@@ -103,6 +103,155 @@ function demoProof(store, payment, index) {
   return { id, name: id + '.svg', url: '/api/file/' + id }
 }
 
+function seedDemoAuthLogs(s) {
+  const entries = [
+    {
+      title: 'Sign-in failed',
+      actor: 'External Visitor',
+      createdAt: ago(3, 140),
+      message: 'unknown.user@example.com · Email or password is incorrect.',
+      meta: {
+        ip: '103.212.144.82',
+        location: 'Chennai, Tamil Nadu, India',
+        mac: 'Browser-restricted (remote IP)',
+        macNote: 'Demo remote session sample',
+        browser: 'Mozilla Firefox 132.0',
+        os: 'Linux',
+        deviceType: 'Desktop',
+        screen: '1366x768',
+        timezone: 'Asia/Kolkata',
+        email: 'unknown.user@example.com',
+        role: 'Unknown',
+        outcome: 'Failed',
+        method: 'Password',
+        reason: 'Email or password is incorrect.',
+      },
+    },
+    {
+      title: 'Signed in',
+      actor: 'Anita Rao',
+      adminId: 'ADM-0001',
+      createdAt: ago(2, 420),
+      message: 'admin0@example.com · 157.49.18.210 (Bengaluru, Karnataka, India)',
+      meta: {
+        ip: '157.49.18.210',
+        location: 'Bengaluru, Karnataka, India',
+        mac: 'Browser-restricted (remote IP)',
+        macNote: 'Demo remote session sample',
+        browser: 'Google Chrome 131.0',
+        os: 'macOS 14.6',
+        deviceType: 'Desktop',
+        screen: '1728x1117',
+        timezone: 'Asia/Kolkata',
+        cpuCores: 10,
+        memoryGb: 16,
+        email: 'admin0@example.com',
+        role: 'Finance Admin',
+        outcome: 'Success',
+        method: 'Password',
+        sessionPrefix: 'demo-f419',
+      },
+    },
+    {
+      title: 'Signed out',
+      actor: 'Anita Rao',
+      adminId: 'ADM-0001',
+      createdAt: ago(2, 185),
+      message: 'admin0@example.com · 157.49.18.210 (Bengaluru, Karnataka, India)',
+      meta: {
+        ip: '157.49.18.210',
+        location: 'Bengaluru, Karnataka, India',
+        mac: 'Browser-restricted (remote IP)',
+        browser: 'Google Chrome 131.0',
+        os: 'macOS 14.6',
+        deviceType: 'Desktop',
+        timezone: 'Asia/Kolkata',
+        email: 'admin0@example.com',
+        role: 'Finance Admin',
+        outcome: 'Signed Out',
+        method: 'Session Logout',
+        sessionPrefix: 'demo-f419',
+      },
+    },
+    {
+      title: 'Two-factor verification required',
+      actor: 'Super Admin',
+      adminId: rootId,
+      createdAt: ago(1, 310),
+      message: 'superadmin@creatons.in · Authenticator challenge issued',
+      meta: {
+        ip: '49.205.84.19',
+        location: 'Erode, Tamil Nadu, India',
+        mac: 'Browser-restricted (remote IP)',
+        browser: 'Microsoft Edge 131.0',
+        os: 'Windows 10 / 11',
+        deviceType: 'Desktop',
+        screen: '1920x1080',
+        timezone: 'Asia/Kolkata',
+        cpuCores: 8,
+        memoryGb: 16,
+        email: 'superadmin@creatons.in',
+        role: 'Super Admin',
+        outcome: '2FA Challenge',
+        method: 'Google Authenticator',
+      },
+    },
+    {
+      title: 'Signed in',
+      actor: 'Super Admin',
+      adminId: rootId,
+      createdAt: ago(1, 308),
+      message: 'superadmin@creatons.in · 49.205.84.19 (Erode, Tamil Nadu, India)',
+      meta: {
+        ip: '49.205.84.19',
+        location: 'Erode, Tamil Nadu, India',
+        mac: 'Browser-restricted (remote IP)',
+        browser: 'Microsoft Edge 131.0',
+        os: 'Windows 10 / 11',
+        deviceType: 'Desktop',
+        screen: '1920x1080',
+        timezone: 'Asia/Kolkata',
+        cpuCores: 8,
+        memoryGb: 16,
+        email: 'superadmin@creatons.in',
+        role: 'Super Admin',
+        outcome: 'Success',
+        method: 'Password + Google Authenticator',
+        sessionPrefix: 'demo-a801',
+      },
+    },
+    {
+      title: 'Signed in',
+      actor: 'Ravi Menon',
+      adminId: 'ADM-0002',
+      createdAt: ago(0, 240),
+      message: 'admin1@example.com · 122.174.66.12 (Coimbatore, Tamil Nadu, India)',
+      meta: {
+        ip: '122.174.66.12',
+        location: 'Coimbatore, Tamil Nadu, India',
+        mac: 'Browser-restricted (remote IP)',
+        browser: 'Apple Safari 18.0',
+        os: 'iOS',
+        deviceType: 'Mobile',
+        screen: '390x844',
+        timezone: 'Asia/Kolkata',
+        email: 'admin1@example.com',
+        role: 'Compliance Admin',
+        outcome: 'Success',
+        method: 'Password',
+        sessionPrefix: 'demo-c294',
+      },
+    },
+  ]
+  for (const item of entries) {
+    s.logs.put({
+      id: s.next('LOG-'),
+      category: 'auth',
+      ...item,
+    })
+  }
+}
+
 function demoRows(s, settings) {
   const companies = [],
     slots = [],
@@ -388,6 +537,7 @@ function demoRows(s, settings) {
       { companyId: a.id, paymentId: proof.id },
     ],
   ]
+  seedDemoAuthLogs(s)
   reminders.forEach(([category, title, message, priority, ids], i) => {
     const createdAt = ago(0, [1700, 920, 600, 195, 65, 20, 5][i])
     s.notifications.put({
@@ -460,6 +610,8 @@ export function initialize(s, demo, env = process.env) {
           'INSERT INTO credentials(userId,password) VALUES (?,?) ON CONFLICT(userId) DO UPDATE SET password=excluded.password',
         ).run(rootId, passwordHash(defaultDemoPassword))
       }
+      const hasAuthLogs = s.logs.list().some((l) => l.category === 'auth')
+      if (!hasAuthLogs) seedDemoAuthLogs(s)
     }
     return
   }

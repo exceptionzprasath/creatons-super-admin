@@ -751,13 +751,34 @@ function Auth({ error, demo }) {
                     : 'Sign in'}
               </Button>
               {!reset && demo && (
-                <Button
-                  variant="secondary"
-                  disabled={['denied', 'insecure', 'unsupported'].includes(locState) && !locGeo}
-                  onClick={() => send({ demo: true })}
-                >
-                  Open demo workspace
-                </Button>
+                <div className="demo-box stack">
+                  <div className="demo-divider">
+                    <span>Demo Sandbox</span>
+                  </div>
+                  <div className="between wrap" style={{ gap: 8 }}>
+                    <div>
+                      <strong>Super Admin Demo Workspace</strong>
+                      <p className="small muted" style={{ marginTop: 2 }}>
+                        Explore all features with preloaded sample data — no real email or password required.
+                      </p>
+                    </div>
+                    <span className="demo-badge">1,250+ sample records</span>
+                  </div>
+                  <div className="demo-pills small">
+                    <span>Companies &amp; Partners</span>
+                    <span>Payments &amp; Wallets</span>
+                    <span>Audit Logs &amp; MFA</span>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={busy}
+                    disabled={['denied', 'insecure', 'unsupported'].includes(locState) && !locGeo}
+                    onClick={() => send({ demo: true })}
+                  >
+                    Enter Demo Workspace (Super Admin)
+                  </Button>
+                </div>
               )}
             </>
           )}
@@ -769,6 +790,7 @@ function Auth({ error, demo }) {
 function App() {
   const [data, setData] = useState(null),
     [err, setErr] = useState(''),
+    [serverDemo, setServerDemo] = useState(() => localStorage.demo === 'yes'),
     [route, setRoute] = useState(getRoute),
     [dialog, setDialog] = useState(null),
     [mode, setMode] = useState(localStorage.theme || 'light'),
@@ -788,10 +810,15 @@ function App() {
       const state = await request('state')
       if (seq !== sequence.current) return
       localStorage.demo = state.demo ? 'yes' : 'no'
+      setServerDemo(Boolean(state.demo))
       setData(state)
       setErr('')
     } catch (e) {
       if (seq !== sequence.current) return
+      if (typeof e.demo === 'boolean') {
+        localStorage.demo = e.demo ? 'yes' : 'no'
+        setServerDemo(e.demo)
+      }
       if (e.status === 401 || e.status === 403 || !data) {
         setData(null)
         setErr(e.message)
@@ -823,6 +850,16 @@ function App() {
     data?.user?.role === 'Super Admin' || !!data?.user?.permissions?.[area]?.includes(right)
   useEffect(() => {
     if (!reset && !signIn) refresh()
+    else if (signIn) {
+      request('meta')
+        .then((r) => {
+          if (typeof r?.demo === 'boolean') {
+            localStorage.demo = r.demo ? 'yes' : 'no'
+            setServerDemo(r.demo)
+          }
+        })
+        .catch(() => {})
+    }
     const onHash = () => {
       setRoute(getRoute())
       close()
@@ -874,7 +911,7 @@ function App() {
       }}
     >
       {reset || err || (signIn && !data) ? (
-        <Auth error={err} demo={!signIn && localStorage.demo === 'yes'} />
+        <Auth error={err} demo={serverDemo} />
       ) : !data ? (
         <div className="loading">
           <LoaderCircle className="spin" />

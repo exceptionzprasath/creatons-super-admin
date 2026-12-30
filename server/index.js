@@ -131,6 +131,7 @@ export function createApp(env) {
       check(req.body && typeof req.body === 'object' && !Array.isArray(req.body), 'Expected an object.')
     next()
   })
+  app.get('/api/meta', (req, res) => res.json({ demo }))
   authRoutes(app, store, demo, activeEnv)
   let lastCheck = 0
   app.use('/api', (req, res, next) => {
@@ -227,6 +228,7 @@ export function createApp(env) {
         error:
           err.publicMessage || (err.status === 400 ? 'Invalid request.' : 'Unable to process this request.'),
         requiresCode: err.requiresCode,
+        demo,
       })
   })
   return app
