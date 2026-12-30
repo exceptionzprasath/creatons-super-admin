@@ -1,0 +1,247 @@
+.adm-full {
+  grid-column: 1/-1;
+}
+.adm-gap {
+  margin-top: 18px;
+}
+.adm-reset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+.adm-plan,
+.adm-box,
+.adm-slab,
+.adm-features,
+.adm-check,
+.adm-chip,
+.adm-nav button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.adm-plan {
+  align-items: stretch;
+  gap: 20px;
+  flex-direction: column;
+}
+.adm-featured.card {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--line));
+}
+.adm-plan > .btn {
+  margin-top: auto;
+}
+.adm-features {
+  flex-direction: column;
+  align-items: stretch;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.adm-features svg {
+  color: var(--green);
+}
+.adm-price {
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.adm-tint {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: var(--accent);
+}
+.adm-line {
+  padding: 14px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.adm-line + .adm-line {
+  border-top: 1px solid var(--line);
+}
+.adm-line:last-child {
+  padding-bottom: 0;
+}
+.adm-total {
+  margin-top: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 560;
+}
+.adm-total strong {
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.adm-slab {
+  align-items: flex-end;
+  gap: 12px;
+}
+.adm-slab .field {
+  flex: 1;
+}
+.adm-slab .icon-btn {
+  margin-bottom: 3px;
+}
+.adm-offer .adm-tint {
+  width: 48px;
+  height: 48px;
+}
+.adm-offer p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.adm-diff {
+  margin: 8px 0;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.adm-diff > div {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 16px;
+  padding: 5px 0;
+}
+.adm-diff dt {
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.adm-diff dd {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.adm-layout {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  max-width: 1180px;
+}
+.adm-nav.card {
+  padding: 9px;
+}
+.adm-nav button {
+  font-size: 13px;
+  gap: 11px;
+  font-weight: 540;
+  padding: 12px 13px;
+  text-align: left;
+  width: 100%;
+  border-radius: 9px;
+}
+.adm-nav button:hover {
+  background: var(--soft);
+}
+.adm-nav button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--primary);
+  font-weight: 610;
+}
+.adm-box {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 16px;
+  font-size: 13px;
+  font-weight: 525;
+  overflow-wrap: anywhere;
+}
+.adm-box.stack {
+  gap: 14px;
+  align-items: stretch;
+}
+.adm-box.adm-chosen {
+  color: var(--primary);
+  background: var(--accent);
+  border-color: var(--focus);
+}
+.adm-check {
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 28px;
+}
+.adm-chip {
+  padding: 7px 10px;
+  color: var(--primary);
+  background: var(--accent);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 520;
+}
+.adm-layout textarea {
+  min-height: 108px;
+}
+.adm-layout textarea[name='terms'] {
+  min-height: 200px;
+}
+.adm-layout .adm-box > span {
+  white-space: pre-wrap;
+}
+.adm-qr {
+  display: block;
+  width: 175px;
+  max-width: 100%;
+  border-radius: 9px;
+  align-self: center;
+}
+.adm-matrix td:not(:first-child),
+.adm-matrix th:not(:first-child) {
+  text-align: center;
+}
+.adm-matrix th {
+  text-transform: capitalize;
+}
+.adm-matrix td {
+  padding-block: 10px;
+}
+.adm-team td {
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+.adm-team .row {
+  gap: 6px;
+}
+@media (max-width: 920px) {
+  .adm-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .adm-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .adm-nav button {
+    flex-shrink: 0;
+    width: auto;
+    padding: 9px 12px;
+  }
+  .adm-plan {
+    gap: 14px;
+  }
+}
+@media (max-width: 530px) {
+  .adm-layout .adm-box {
+    padding: 13px;
+  }
+  .adm-slab {
+    gap: 7px;
+  }
+  .adm-slab .field {
+    font-size: 12px;
+  }
+  .adm-qr {
+    width: 145px;
+  }
+}

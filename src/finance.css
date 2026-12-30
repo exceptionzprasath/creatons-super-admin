@@ -1,0 +1,232 @@
+.bill {
+  background: var(--soft);
+  padding: 16px 18px;
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+}
+.bill > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.bill > div b {
+  text-align: right;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bill .green,
+.bill .green b {
+  color: var(--green);
+}
+.bill > div:last-child {
+  font-size: 16px;
+  font-weight: 620;
+  color: var(--text);
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.pay-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+}
+.pay-center .row {
+  justify-content: center;
+}
+.qr-code img {
+  display: block;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+}
+.pay-proof {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 12px;
+}
+.pay-proof img {
+  max-height: 280px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.pay-history {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pay-instructions {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.customer-payment {
+  max-width: 570px;
+  margin: 32px auto;
+  display: grid;
+  gap: 17px;
+  padding: 0 15px;
+}
+.customer-payment > .card {
+  padding: 24px;
+}
+.pay-brand {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  justify-content: center;
+  color: var(--primary);
+}
+.pay-brand img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+}
+.pay-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-gap: 6px;
+}
+.pay-calendar > span {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.pay-calendar button {
+  display: flex;
+  flex-direction: column;
+  min-height: 73px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px;
+  gap: 6px;
+}
+.pay-calendar button b {
+  font-size: 12px;
+  background: var(--accent);
+  color: var(--primary);
+  padding: 4px 7px;
+  border-radius: 6px;
+}
+.pay-calendar button.current,
+.pay-calendar button:enabled:hover {
+  border-color: var(--primary);
+}
+@media (max-width: 600px) {
+  .pay-calendar button {
+    padding: 4px;
+    min-height: 58px;
+    align-items: center;
+  }
+  .pay-calendar {
+    grid-gap: 3px;
+  }
+  .pay-calendar button span {
+    display: none;
+  }
+  .customer-payment > .card {
+    padding: 16px;
+  }
+  .customer-payment {
+    margin: 15px auto;
+  }
+}
+.renewals-table .link {
+  text-align: left;
+}
+@media (max-width: 700px) {
+  .payments-table table,
+  .renewals-table table,
+  .payments-table tbody,
+  .renewals-table tbody {
+    display: block;
+  }
+  .payments-table thead,
+  .renewals-table thead {
+    display: none;
+  }
+  .payments-table tr,
+  .renewals-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .payments-table td,
+  .renewals-table td {
+    border: 0;
+    padding: 0;
+    display: block;
+    font-size: 13px;
+  }
+  .payments-table td:nth-child(1),
+  .renewals-table td:nth-child(1) {
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .payments-table td:nth-child(6),
+  .renewals-table td:nth-child(5),
+  .payments-table.links-view td:nth-child(5) {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+  }
+  .payments-table:not(.links-view) td:nth-child(4) {
+    grid-row: 2;
+    grid-column: 2;
+    text-align: right;
+  }
+  .payments-table td:nth-child(2),
+  .renewals-table td:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .payments-table:not(.links-view) td:nth-child(5),
+  .payments-table td:nth-child(3) {
+    display: none;
+  }
+  .payments-table td:last-child,
+  .payments-table.links-view td:last-child {
+    grid-row: 3;
+    grid-column: 2;
+    text-align: right;
+  }
+  .payments-table.links-view td:nth-child(4):before {
+    content: 'Expires ';
+  }
+  .renewals-table td:nth-child(2) p {
+    display: inline;
+    margin-left: 5px;
+  }
+  .renewals-table td:nth-child(3) {
+    grid-row: 2;
+    grid-column: 2;
+    text-align: right;
+  }
+  .renewals-table td:nth-child(4):before {
+    content: 'Due ';
+  }
+  .renewals-table td:last-child {
+    grid-column: 1/-1;
+  }
+  .payments-table:not(.links-view) td:nth-child(3) {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .renewals-table .row {
+    justify-content: flex-end;
+  }
+}

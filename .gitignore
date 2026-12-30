@@ -1,0 +1,9 @@
+node_modules/
+data/
+dist/
+*.sqlite*
+.env*
+playwright-report/
+test-results/
+*.log
+.env
